@@ -5,7 +5,7 @@ export const NOTICE = "Could not check your platforms just now";
 export const PERSONAL_MESSAGE = "You are in your personal workspace, which has no company platforms to switch between. Switch to a company in InfoDot to see what it has.";
 export const CORE = ["infodot","files","docs","tasks","finance"];
 export const PLAIN = ["mines","charts"];
-export const INTERNAL = ["memory","dopemine","brain","assets"];
+export const INTERNAL = ["memory","dopemine","brain"];
 
 /** Display names for every platform dot-ui has a logo for (a host registry's own names win). */
 export const NAMES = {
@@ -16,6 +16,7 @@ export const NAMES = {
   finance: "Dot.Finance",
   agents: "Dot.Agents",
   analytics: "Dot.Analytics",
+  assets: "Dot.Assets",
   auction: "Dot.Auction",
   central: "Dot.Central",
   charts: "Dot.Charts",
@@ -63,6 +64,7 @@ export const PRIMARY_CATEGORY = {
   agents: "automation_ai",
   notify: "automation_ai",
   analytics: "data_intelligence",
+  assets: "business_management",
   charts: "data_intelligence",
   auction: "sales_commerce",
   emall: "sales_commerce",
@@ -79,6 +81,7 @@ export const PRIMARY_CATEGORY = {
 export const LOGO_SIZES = {
   agents: [200,200],
   analytics: [200,150],
+  assets: [200,150],
   auction: [200,150],
   central: [200,150],
   charts: [200,150],

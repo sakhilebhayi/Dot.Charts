@@ -169,7 +169,7 @@ export function accountMenu(doc, a, { inline = false, id = 'dh-account-menu', la
     }
     const rule = () => el(doc, 'div', { class: 'dh-menu__rule', role: 'separator' });
     return el(doc, 'div', { class: 'dh-account', 'data-dh-menu': true, 'data-dh-account': true }, [
-        el(doc, 'button', { type: 'button', class: 'dh-account__btn', 'data-dh-menu-trigger': true, 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': a.name ? `${label}: ${a.name}` : label }, avatar(doc, a)),
+        el(doc, 'button', { type: 'button', class: 'dh-account__btn', 'data-dh-menu-trigger': true, 'aria-expanded': 'false', 'aria-controls': id }, [avatar(doc, a), el(doc, 'span', { class: 'dh-sr' }, a.name ? `${label}: ${a.name}` : label)]),
         el(doc, 'div', { id, class: 'dh-menu dh-menu--end', 'data-dh-menu-panel': true, hidden: true }, [
             el(doc, 'div', { class: 'dh-menu__who' }, who),
             rule(),
