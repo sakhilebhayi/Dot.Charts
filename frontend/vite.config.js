@@ -16,7 +16,6 @@ export default defineConfig({
         home: resolve(__dirname, 'home.html'),
         backtest: resolve(__dirname, 'backtest.html'),
         login: resolve(__dirname, 'login.html'),
-        register: resolve(__dirname, 'register.html'),
         history: resolve(__dirname, 'history.html'),
         strategyBuilder: resolve(__dirname, 'strategy-builder.html'),
         journal: resolve(__dirname, 'journal.html'),

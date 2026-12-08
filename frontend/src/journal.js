@@ -9,7 +9,7 @@ const formCardEl = document.getElementById('formCard');
 
 // The notice carries the way in: the link comes back to this page after signing in.
 loginNoticeEl.replaceChildren(
-  Object.assign(document.createElement('a'), { href: signInUrl('login'), textContent: 'Log in' }),
+  Object.assign(document.createElement('a'), { href: signInUrl('login'), textContent: 'Sign in' }),
   ' to view and write journal entries.',
 );
 
@@ -44,7 +44,7 @@ async function handleUnauthorized() {
   refreshHeader();
   loginNoticeEl.style.display = 'block';
   formCardEl.style.display = 'none';
-  errorEl.textContent = 'Your session has expired. Log in again.';
+  errorEl.textContent = 'Your session has expired. Sign in again.';
   errorEl.style.display = 'block';
 }
 

@@ -112,7 +112,7 @@ export function createSearch({ signedIn, onUnauthorized }) {
   function signInNote() {
     const a = document.createElement('a');
     a.href = signInUrl('login');
-    a.textContent = 'Log in';
+    a.textContent = 'Sign in';
     return foot('Search is limited to the pages here. ', a, ' to search your backtests, journal entries and strategies.');
   }
 
@@ -165,7 +165,7 @@ export function createSearch({ signedIn, onUnauthorized }) {
     nodes.push(...pagesBlock(q));
     const found = nodes.some((n) => n.classList && n.classList.contains('dsr-item'));
     if (state === 'error') nodes.push(foot('Your account could not be searched just now. The pages above still work.'));
-    else if (state === 'expired') nodes.push(foot('Your session has expired. Log in again to search your account.'));
+    else if (state === 'expired') nodes.push(foot('Your session has expired. Sign in again to search your account.'));
     else if (state === 'done' && !found) nodes.push(foot(`Nothing matches “${q}”. Try a symbol, a strategy name or a word from a note.`));
     else if (!signedIn && !found) nodes.push(foot(`No page matches “${q}”.`), signInNote());
     else if (!signedIn) nodes.push(signInNote());

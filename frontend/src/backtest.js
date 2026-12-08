@@ -33,10 +33,10 @@ async function loadSavedStrategyOptions() {
 
       if (response.status === 401) {
         // Stale token: clear it and reflect the logged-out state instead of
-        // silently leaving the header showing "Log out" with no explanation.
+        // silently leaving the header showing "Sign out" with no explanation.
         clearToken();
         refreshHeader();
-        errorEl.textContent = 'Your session has expired. Log in again to see your saved strategies.';
+        errorEl.textContent = 'Your session has expired. Sign in again to see your saved strategies.';
         errorEl.style.display = 'block';
         return;
       }

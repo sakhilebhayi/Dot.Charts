@@ -33,6 +33,12 @@ Route::get('/', function () {
 // The sign-in package's default landing path. Charts' home is a static page, so a person who somehow reaches it lands there.
 Route::redirect('/dashboard', '/home.html');
 
+// Signing in and creating an account both happen on InfoDot. These are the addresses people type and other Dot platforms
+// link to; login.html does the hand-over. /register.html was Charts' own register page and is gone, so old links land here.
+Route::redirect('/login', '/login.html');
+Route::redirect('/register', '/login.html?screen=register');
+Route::redirect('/register.html', '/login.html?screen=register');
+
 // The legal pages are static files in the frontend. These are the addresses people guess and other Dot platforms use.
 Route::redirect('/privacy', '/privacy.html', 301);
 Route::redirect('/privacy-policy', '/privacy.html', 301);

@@ -110,15 +110,18 @@ export function returnPath() {
   return RETURNABLE.test(pathname) ? `${pathname}${search}` : null;
 }
 
-// The link every "Log in" / "Create account" button uses. login.html and register.html hand over to InfoDot (or show the
+// The link every "Sign in" / "Create account" button uses. Both go to login.html, which hands over to InfoDot (or shows the
 // legacy form when the platform is not using InfoDot).
 export function signInUrl(screen = 'login') {
-  const page = screen === 'register' ? '/register.html' : '/login.html';
+  const out = new URLSearchParams();
+  if (screen === 'register') out.set('screen', 'register');
   const next = returnPath();
-  return next ? `${page}?next=${encodeURIComponent(next)}` : page;
+  if (next) out.set('next', next);
+  const qs = out.toString();
+  return `/login.html${qs ? `?${qs}` : ''}`;
 }
 
-// Where login.html / register.html send a visitor when InfoDot is in charge.
+// Where login.html sends a visitor when InfoDot is in charge.
 export function ssoStartUrl(screen = 'login') {
   const params = new URLSearchParams(window.location.search);
   const next = params.get('next');
