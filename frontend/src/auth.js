@@ -103,7 +103,7 @@ export function authConfig() {
 
 // The in-app page to come back to after signing in. Only the pages that need an account are worth returning to; the server
 // validates it again and falls back to /home.html for anything else.
-const RETURNABLE = /^\/(home|backtest|history|journal|options|strategy-builder)\.html$/;
+const RETURNABLE = /^\/(home|backtest|history|journal|options|strategy-builder|charting)\.html$/;
 
 export function returnPath() {
   const { pathname, search } = window.location;

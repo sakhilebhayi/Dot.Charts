@@ -16,8 +16,9 @@ class AnalyticsServiceClient
     }
 
     /**
-     * @param array $payload matches the Python service's BacktestRequest shape
+     * @param  array  $payload  matches the Python service's BacktestRequest shape
      * @return array the decoded JSON response (BacktestResult shape)
+     *
      * @throws RuntimeException on a non-2xx response or connection failure
      */
     public function runBacktest(array $payload): array
@@ -45,8 +46,9 @@ class AnalyticsServiceClient
     }
 
     /**
-     * @param array $payload matches the Python service's ChartAnalysisRequest shape
+     * @param  array  $payload  matches the Python service's ChartAnalysisRequest shape
      * @return array the decoded JSON response (signal/confidence/trend/patterns/supports/resistances/summary)
+     *
      * @throws RuntimeException on a non-2xx response or connection failure
      */
     public function analyzeChart(array $payload): array
@@ -66,8 +68,9 @@ class AnalyticsServiceClient
 
     /**
      * @return array the decoded JSON response (OptionsVolSignalResponse shape:
-     *   symbol, asset_class, spot, expiry_used, realized_vol, skew, vol_regime,
-     *   skew_regime, as_of)
+     *               symbol, asset_class, spot, expiry_used, realized_vol, skew, vol_regime,
+     *               skew_regime, as_of)
+     *
      * @throws RuntimeException on a non-2xx response or connection failure
      */
     public function optionsVolSignal(string $symbol, string $assetClass): array
@@ -85,9 +88,37 @@ class AnalyticsServiceClient
     }
 
     /**
-     * @param array $rules matches the Python service's {"entry": {...}, "exit": {...}} rule shape
+     * The most recent bars for the charting page.
+     *
+     * @return array symbol, asset_class, interval, source, delayed, as_of and candles (time, open, high, low, close, volume)
+     *
+     * @throws RuntimeException on a non-2xx response or connection failure
+     */
+    public function candles(string $symbol, string $assetClass, string $interval, int $limit): array
+    {
+        try {
+            $response = Http::timeout(20)->get("{$this->baseUrl}/candles", [
+                'symbol' => $symbol,
+                'asset_class' => $assetClass,
+                'interval' => $interval,
+                'limit' => $limit,
+            ]);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException('The price service is not answering. Try again in a moment.');
+        }
+
+        if ($response->failed()) {
+            throw new RuntimeException($this->errorMessage($response));
+        }
+
+        return $response->json();
+    }
+
+    /**
+     * @param  array  $rules  matches the Python service's {"entry": {...}, "exit": {...}} rule shape
      * @return array {"valid": bool, "error"?: string} -- always 200 from the analytics service,
-     *   since "the rule is invalid" is itself a successfully-answered question, not a service error
+     *                                                 since "the rule is invalid" is itself a successfully-answered question, not a service error
+     *
      * @throws RuntimeException on a non-2xx response or connection failure (an actual infrastructure problem)
      */
     /**

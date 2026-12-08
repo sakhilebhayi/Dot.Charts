@@ -85,6 +85,15 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perHour(20)->by('options-vol:ip:'.$request->ip());
         });
 
+        // The charting page asks for fresh bars every few seconds while it is open (5 s for crypto, 15 s for the rest), plus a
+        // request per instrument or timeframe change. 45 a minute per account covers that with room and stops a script;
+        // the price service also reuses each answer for a few seconds, so many viewers cost one upstream call.
+        RateLimiter::for('market-candles', function (Request $request) {
+            $user = $request->user('sanctum');
+
+            return Limit::perMinute(45)->by($user ? 'market-candles:user:'.$user->id : 'market-candles:ip:'.$request->ip());
+        });
+
         // The header search fires as the person types (the page debounces): 40 a minute per account is generous for a person
         // (the page debounces and asks only from two characters) and a hard stop for a script; the global 'api' limit still applies. Keyed by user, not IP, so a shared office address does not share one budget.
         RateLimiter::for('search', function (Request $request) {

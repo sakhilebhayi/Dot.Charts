@@ -8,6 +8,7 @@ from schemas import (
 )
 from data.cache import fetch_ohlcv_cached
 from data.fetch import DataFetchError
+from data.candles import recent_candles, DEFAULT_LIMIT, MAX_LIMIT
 from strategies import STRATEGY_REGISTRY
 from strategies.custom_rules import evaluate_rule, InvalidStrategyParamsError
 from engines.vectorbt_engine import run_vectorbt, run_vectorbt_pairs
@@ -135,6 +136,19 @@ def options_vol_signal(symbol: str, asset_class: AssetClass = "equity"):
     try:
         return compute_vol_signal(symbol, asset_class, {})
     except OptionsDataError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.get("/candles")
+def candles(symbol: str, asset_class: AssetClass = "equity", interval: str = "1d", limit: int = DEFAULT_LIMIT):
+    # The charting page's data: the most recent bars, as fresh as the free
+    # sources allow (see data/candles.py). symbol is a query parameter, not a
+    # path segment, because crypto pairs carry a slash (BTC/USDT).
+    if limit < 1 or limit > MAX_LIMIT:
+        raise HTTPException(status_code=422, detail=f"limit must be between 1 and {MAX_LIMIT}")
+    try:
+        return recent_candles(symbol, asset_class, interval, limit)
+    except DataFetchError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
 

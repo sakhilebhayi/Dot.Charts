@@ -18,7 +18,7 @@ test('Home and Chart read are the first two links of the one nav model', async (
   assert.equal(nav.length, 4);
   assert.deepEqual(nav.slice(2).map((g) => g.label), ['Tools', 'Records']);
   const hrefs = nav.flatMap((i) => (i.items ? i.items.map((s) => s.href) : [i.href]));
-  assert.equal(new Set(hrefs).size, 7);
+  assert.equal(new Set(hrefs).size, 8);
 });
 
 test('exactly one page marks itself current in the nav, and the page names its own key', async () => {

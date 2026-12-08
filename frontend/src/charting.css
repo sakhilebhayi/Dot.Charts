@@ -1,0 +1,111 @@
+/* The charting page: a workspace built from the instrument tokens (instrument.css). No new colours except the three
+   indicator inks below; square corners and hairlines as on every other Charts page. */
+:root {
+  --ind-a: var(--signal);
+  --ind-b: var(--blue);
+  --ind-c: #c58af9;            /* third overlay line: 7.6:1 on --bg */
+  --ind-band: #7d8ca6;         /* Bollinger bands */
+  --cw-control: 36px;
+}
+
+.container.cw { max-width: 1480px; }
+
+.cw-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; margin-top: 22px; align-items: start; }
+.cw-main, .cw-rail { min-width: 0; }
+
+/* ── Controls: one compact button for the whole workspace (the page-wide button is a form submit, too heavy here) ── */
+.cw .cw-btn {
+  margin: 0; padding: 0 12px; min-height: var(--cw-control); background: transparent; color: var(--text);
+  border: 1px solid var(--line); font-family: var(--font-body); font-weight: 500; font-size: 13px;
+  letter-spacing: 0; text-transform: none; white-space: nowrap; position: relative;
+  transition: border-color .12s ease, background-color .12s ease, color .12s ease;
+}
+/* 44px touch target on a 36px control */
+.cw .cw-btn::after { content: ""; position: absolute; inset: -4px 0; }
+.cw .cw-btn:hover { border-color: var(--muted); filter: none; }
+.cw .cw-btn[aria-pressed="true"] { background: var(--signal-soft); border-color: var(--signal); color: var(--signal); }
+.cw .cw-btn.primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); font-weight: 700; min-height: 44px; width: 100%; }
+.cw .cw-btn.primary:hover { filter: brightness(1.08); }
+.cw .cw-btn.quiet { border-color: transparent; color: var(--muted); }
+.cw .cw-btn.quiet:hover { color: var(--text); border-color: var(--line); }
+
+.cw-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Chart column ── */
+.cw-main { background: var(--panel); border: 1px solid var(--line); padding: 16px; }
+.cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.cw-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1 1 200px; }
+.cw-title h2 { margin: 0; font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; }
+.cw-name { color: var(--muted); font-size: 14px; }
+.cw-price { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.cw-last { font-size: 22px; font-weight: 700; }
+.cw-change { font-size: 14px; color: var(--muted); }
+.cw-change.up { color: var(--green); }
+.cw-change.down { color: var(--red); }
+
+.cw-tools { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+.cw-readout { margin: 12px 0 8px; min-height: 20px; font-family: var(--font-mono); font-size: 13px; color: var(--muted);
+  font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.cw-readout b { color: var(--text); font-weight: 500; }
+
+.cw-stage { position: relative; height: clamp(420px, calc(100dvh - 470px), 860px); background: var(--bg); border: 1px solid var(--line); }
+.cw-chart { position: absolute; inset: 0; }
+.cw-stage.drawing .cw-chart { cursor: crosshair; }
+.cw-state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px;
+  text-align: center; color: var(--muted); background: var(--bg); z-index: 3; }
+.cw-state p { margin: 0; max-width: 46ch; }
+.cw-state.over { background: rgba(1, 4, 13, .72); }
+
+.cw-hint { margin: 10px 0 0; color: var(--signal); font-size: 14px; }
+.cw-drawings { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cw-drawings:empty { display: none; }
+.cw-drawings li { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); padding-left: 10px;
+  font-size: 13px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.cw-drawings li.off { color: var(--muted); }
+.cw .cw-x { margin: 0; padding: 0; width: 32px; min-height: 32px; background: transparent; border: 0; color: var(--muted);
+  font-size: 16px; line-height: 1; letter-spacing: 0; position: relative; }
+.cw .cw-x::after { content: ""; position: absolute; inset: -6px; }
+.cw .cw-x:hover { color: var(--red); filter: none; }
+.cw-fresh { margin: 10px 0 0; font-size: 13px; color: var(--muted); min-height: 20px; }
+.cw-fresh.warn { color: var(--signal); }
+
+/* ── Instrument rail ── */
+.cw-rail { display: grid; gap: 16px; }
+.cw-open, .cw-panel { background: var(--panel); border: 1px solid var(--line); padding: 16px; }
+.cw-open { display: grid; gap: 12px; }
+.cw .cw-open label { margin: 0 0 6px; }
+.cw-panel h2 { margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.cw-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.cw-list:empty { display: none; }
+.cw-list li { display: flex; align-items: stretch; border-top: 1px solid var(--line); }
+.cw-list li:first-child { border-top: 0; }
+.cw .cw-row { flex: 1; min-width: 0; margin: 0; padding: 8px 6px; min-height: 44px; background: transparent; border: 0; color: var(--text);
+  display: flex; align-items: baseline; gap: 10px; text-align: left; font-family: var(--font-body); font-size: 14px; font-weight: 400;
+  letter-spacing: 0; text-transform: none; }
+.cw .cw-row:hover { background: var(--hover); filter: none; }
+.cw .cw-row[aria-current="true"] { background: var(--signal-soft); }
+.cw-row .sym { font-family: var(--font-mono); font-weight: 600; flex: none; }
+.cw-row .nm { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-list .cw-x { width: 40px; min-height: 44px; }
+.cw-empty { margin: 0; color: var(--muted); font-size: 14px; }
+.cw-formerror { margin: 0; color: var(--red); font-size: 14px; }
+
+#loginNotice.shown { display: block; }
+
+.cw-note { margin: 18px 0 0; max-width: 90ch; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.cw-note a { color: var(--blue); }
+.cw-note a:hover { color: var(--signal); }
+.cw a:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+@media (max-width: 960px) {
+  .cw-grid { grid-template-columns: minmax(0, 1fr); }
+  .cw-stage { height: clamp(360px, 62dvh, 620px); }
+  .cw-main { padding: 12px; }
+  .cw-list { max-height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw .cw-btn { transition: none; }
+}
+/* inside a scrolling list the enlarged hit area must not spill out and raise a scrollbar */
+.cw .cw-list .cw-x::after { inset: 0; }
