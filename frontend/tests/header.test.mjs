@@ -14,14 +14,15 @@ const html = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
 const appPages = ['index', 'home', 'backtest', 'history', 'journal', 'options', 'strategy-builder'].map((p) => `${p}.html`);
 const hostSource = walk('src').filter((f) => /\.(js|css)$/.test(f) && !f.startsWith('src/dot-ui'));
 
-test('there are nine pages and seven of them carry the one header mount', () => {
-  assert.equal(html.length, 9);
+test('there are eleven pages and seven of them carry the one header mount', () => {
+  assert.equal(html.length, 11);
   for (const f of appPages) {
     const src = read(f);
     assert.equal((src.match(/id="app-header"/g) || []).length, 1, f);
     assert.doesNotMatch(src, /<header\b|class="bar"|class="bar-logo"|<nav\b/, `${f}: no hand-copied header`);
   }
   for (const f of ['login.html', 'register.html']) assert.doesNotMatch(read(f), /id="app-header"|<header\b/, `${f} is a focused sign-in page`);
+  for (const f of ['privacy.html', 'terms.html']) assert.doesNotMatch(read(f), /id="app-header"|<header\b/, `${f} is a plain reading page`);
 });
 
 test('every page has a landmark to skip to, and the skip target exists', () => {

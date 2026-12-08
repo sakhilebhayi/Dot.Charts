@@ -162,3 +162,6 @@
 .tone-amber{color:var(--signal)}
 .tone-text{color:var(--text)}
 .segbar b{width:0}
+
+.disclaimer .legal-links{display:block;margin-top:6px}
+.disclaimer .legal-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}

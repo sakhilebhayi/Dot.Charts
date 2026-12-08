@@ -21,7 +21,8 @@ test('every page with an app header imports the one header module, which mounts 
 test('no platform list is duplicated in the frontend: hosts appear only in registry.js (one fallback link)', () => {
   const files = [...walk('src').filter((f) => /\.(js|css)$/.test(f) && !f.startsWith('src/dot-ui')), ...fs.readdirSync(root).filter((f) => f.endsWith('.html'))];
   const hits = files.filter((f) => /\.infodot\.co\.za|https:\/\/infodot\.co\.za/.test(read(f)));
-  assert.deepEqual(hits, ['src/registry.js']);
+  // The two legal pages link to InfoDot's own privacy policy and terms: one link each, not a platform list.
+  assert.deepEqual(hits, ['src/registry.js', 'privacy.html', 'terms.html']);
   for (const f of files) assert.doesNotMatch(read(f), /['"`]Dot\.(Agents|Analytics|Auction|Mines|Sheet|Tasks)['"`]/, f);
   assert.ok(!fs.existsSync(path.join(root, 'src/ecosystem.js')) || !/PLATFORMS\s*=/.test(read('src/ecosystem.js')));
   assert.doesNotMatch(read('home.html'), /aria-label="Dot ecosystem"|infodot\.co\.za/);
