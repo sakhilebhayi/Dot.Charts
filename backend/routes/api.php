@@ -7,9 +7,11 @@ use App\Http\Controllers\CustomStrategyController;
 use App\Http\Controllers\EcosystemSwitcherController;
 use App\Http\Controllers\JournalEntryController;
 use App\Http\Controllers\KnowledgePackController;
+use App\Http\Controllers\MarketController;
 use App\Http\Controllers\OptionsVolController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SsoSessionController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])
@@ -44,6 +46,12 @@ Route::middleware(['charts.stateful', \Dot\SsoClient\Http\Middleware\EnforceSsoR
     Route::get('/journal-entries/{id}', [JournalEntryController::class, 'show']);
     Route::patch('/journal-entries/{id}', [JournalEntryController::class, 'update']);
     Route::delete('/journal-entries/{id}', [JournalEntryController::class, 'destroy']);
+
+    // The charting page: recent bars (the page asks again every few seconds while it is open) and the person's own watchlist.
+    Route::get('/market/candles', [MarketController::class, 'candles'])->middleware('throttle:market-candles');
+    Route::get('/watchlist', [WatchlistController::class, 'index']);
+    Route::post('/watchlist', [WatchlistController::class, 'store']);
+    Route::delete('/watchlist/{id}', [WatchlistController::class, 'destroy']);
 
     Route::middleware('operator')->group(function () {
         Route::post('/knowledge-packs/generate', [KnowledgePackController::class, 'generate']);

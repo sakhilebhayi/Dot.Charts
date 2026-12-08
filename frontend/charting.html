@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" class="dot-roboto">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dot.Charts — Charting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="stylesheet" href="/src/instrument.css" />
+  <link rel="stylesheet" href="/src/charting.css" />
+</head>
+<body>
+<div id="app-header" data-page="charting"></div>
+<main class="container cw" id="main" tabindex="-1">
+<div class="page-head">
+  <h1>Charting</h1>
+  <p class="sub">Price charts for stocks, forex, commodities and crypto. Add indicators, draw your own lines and keep a watchlist.</p>
+</div>
+
+<div id="loginNotice"></div>
+
+<div class="cw-grid" id="workspace" hidden>
+  <section class="cw-main" aria-labelledby="instSymbol">
+    <div class="cw-head">
+      <div class="cw-title">
+        <h2 id="instSymbol">&nbsp;</h2>
+        <span id="instName" class="cw-name"></span>
+      </div>
+      <div class="cw-price" aria-live="off">
+        <span id="lastPrice" class="cw-last"></span>
+        <span id="lastChange" class="cw-change"></span>
+      </div>
+      <button type="button" id="watchToggle" class="cw-btn" aria-pressed="false">Save to watchlist</button>
+    </div>
+
+    <div class="cw-tools">
+      <div class="cw-group" role="group" aria-label="Timeframe" id="tfRow"></div>
+      <div class="cw-group" role="group" aria-label="Indicators" id="indRow"></div>
+      <div class="cw-group" role="group" aria-label="Drawing tools">
+        <button type="button" class="cw-btn" id="toolTrend" aria-pressed="false">Trend line</button>
+        <button type="button" class="cw-btn" id="toolLevel" aria-pressed="false">Level</button>
+        <button type="button" class="cw-btn quiet" id="toolClear" hidden>Clear drawings</button>
+      </div>
+    </div>
+
+    <p class="cw-readout" id="readout" aria-hidden="true"></p>
+
+    <div class="cw-stage" id="stage">
+      <div id="chart" class="cw-chart"></div>
+      <div id="chartState" class="cw-state" role="status" hidden>
+        <p id="chartStateText"></p>
+        <button type="button" class="cw-btn" id="retryButton" hidden>Try again</button>
+      </div>
+    </div>
+
+    <p class="cw-hint" id="drawHint" role="status" hidden></p>
+    <ul class="cw-drawings" id="drawingList" aria-label="Your drawings on this instrument"></ul>
+    <p class="cw-fresh" id="freshness" role="status"></p>
+  </section>
+
+  <aside class="cw-rail" aria-label="Instruments">
+    <form id="openForm" class="cw-open" novalidate>
+      <div>
+        <label for="symbolInput">Symbol</label>
+        <input id="symbolInput" name="symbol" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="AAPL, GC=F, BTC/USDT" />
+      </div>
+      <div>
+        <label for="marketSelect">Market</label>
+        <select id="marketSelect" name="market"></select>
+      </div>
+      <button type="submit" class="cw-btn primary">Open chart</button>
+      <p class="cw-formerror" id="openError" role="alert" hidden></p>
+    </form>
+
+    <section class="cw-panel" aria-labelledby="watchHead">
+      <h2 id="watchHead">Watchlist</h2>
+      <ul class="cw-list" id="watchlist"></ul>
+      <p class="cw-empty" id="watchEmpty" hidden>Nothing saved yet. Open an instrument and press Save to watchlist.</p>
+      <p class="cw-formerror" id="watchError" role="alert" hidden></p>
+    </section>
+
+    <section class="cw-panel" aria-labelledby="marketHead">
+      <h2 id="marketHead">Markets</h2>
+      <div class="cw-group" role="group" aria-label="Market" id="marketTabs"></div>
+      <ul class="cw-list" id="marketList"></ul>
+    </section>
+  </aside>
+</div>
+
+<p class="cw-note" id="dataNote">
+  Crypto prices come from Binance and refresh every few seconds. Stocks, forex and commodities come from Yahoo Finance and can be up to 15 minutes behind the exchange.
+  Drawings are kept in this browser. Charts are for analysis only and are not financial advice.
+  Charts drawn with <a href="https://www.tradingview.com/" rel="noopener noreferrer" target="_blank">TradingView Lightweight Charts</a>.
+</p>
+</main>
+<script type="module" src="/src/charting.js"></script>
+</body>
+</html>

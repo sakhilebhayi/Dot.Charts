@@ -19,7 +19,7 @@ return [
 
     // The pages a deep link may name (the page files the frontend ships), with a plain query string. Used by CarryDeepLink.
     'charts_pages' => [
-        '#^/(home|backtest|history|journal|options|strategy-builder)\.html(\?[A-Za-z0-9_=&%.\-]{0,200})?$#',
+        '#^/(home|backtest|history|journal|options|strategy-builder|charting)\.html(\?[A-Za-z0-9_=&%.\-]{0,200})?$#',
         '#^/(\?[A-Za-z0-9_=&%.\-]{0,200})?$#',
     ],
 

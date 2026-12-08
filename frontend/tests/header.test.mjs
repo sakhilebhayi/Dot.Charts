@@ -11,11 +11,11 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
 const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const html = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
-const appPages = ['index', 'home', 'backtest', 'history', 'journal', 'options', 'strategy-builder'].map((p) => `${p}.html`);
+const appPages = ['index', 'home', 'backtest', 'history', 'journal', 'options', 'strategy-builder', 'charting'].map((p) => `${p}.html`);
 const hostSource = walk('src').filter((f) => /\.(js|css)$/.test(f) && !f.startsWith('src/dot-ui'));
 
-test('there are ten pages and seven of them carry the one header mount', () => {
-  assert.equal(html.length, 10);
+test('there are eleven pages and eight of them carry the one header mount', () => {
+  assert.equal(html.length, 11);
   for (const f of appPages) {
     const src = read(f);
     assert.equal((src.match(/id="app-header"/g) || []).length, 1, f);
@@ -89,11 +89,11 @@ test('the app header: one module, the shared static renderer, the shared scripts
   assert.match(src, /await logout\(\)/);
 });
 
-test('the nav model: Home, Chart read, then two named groups, seven distinct routes', async () => {
+test('the nav model: Home, Chart read, then two named groups, eight distinct routes', async () => {
   const { navModel, PAGES } = await import('../src/labels.js');
   const nav = navModel('backtest');
   assert.deepEqual(nav.map((i) => i.label), ['Home', 'Chart read', 'Tools', 'Records']);
-  assert.deepEqual(nav[2].items.map((i) => i.label), ['Backtest', 'Strategy Builder', 'Options Vol']);
+  assert.deepEqual(nav[2].items.map((i) => i.label), ['Charting', 'Backtest', 'Strategy Builder', 'Options Vol']);
   assert.deepEqual(nav[3].items.map((i) => i.label), ['History', 'Journal']);
   assert.equal(nav[2].items.filter((i) => i.current).length, 1);
   assert.equal(new Set(PAGES.map((p) => p.href)).size, PAGES.length);

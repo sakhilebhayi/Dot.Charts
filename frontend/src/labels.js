@@ -16,6 +16,7 @@ export const STRATEGY_NAMES = {
 export const PAGES = [
   { key: 'home', label: 'Home', href: '/home.html', about: 'Your backtests, strategies and notes' },
   { key: 'chart', label: 'Chart read', href: '/', about: 'Trend and levels read off a chart screenshot' },
+  { key: 'charting', label: 'Charting', href: '/charting.html', about: 'Price charts with indicators, drawings and a watchlist', group: 'Tools' },
   { key: 'backtest', label: 'Backtest', href: '/backtest.html', about: 'Run a strategy on market history', group: 'Tools' },
   { key: 'strategy', label: 'Strategy Builder', href: '/strategy-builder.html', about: 'Entry and exit rules from indicators', group: 'Tools' },
   { key: 'options', label: 'Options Vol', href: '/options.html', about: 'Realized-vol rank and put-call skew', group: 'Tools' },
