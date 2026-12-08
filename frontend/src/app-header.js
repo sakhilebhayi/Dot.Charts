@@ -5,8 +5,8 @@
 //   data-page   which nav item is current (a key of PAGES in labels.js); omitted: none
 //   data-skip   the id of the region the skip link jumps to (default #main)
 //
-// Signed in (a Sanctum token in localStorage): account menu with the name and "Log out", search over the account's own
-// backtests, journal entries and strategies. Signed out: a "Log in" link, search over the platform's pages only, and the
+// Signed in (a Sanctum token in localStorage): account menu with the name and "Sign out", search over the account's own
+// backtests, journal entries and strategies. Signed out: a "Sign in" link, search over the platform's pages only, and the
 // pill says so. No bell: Dot.Charts has no notifications, so there is nothing for one to show.
 // dot-ui 0.6.1: the minified files, imported together (the static header and switcher share dot-switcher-data.min.js).
 // The host's own search results code does not call DotSearchResults.attach, so the results controller is not needed.
@@ -82,7 +82,7 @@ function render() {
   const signedIn = isLoggedIn();
   const me = signedIn ? stored() : null;
   const search = createSearch({ signedIn, onUnauthorized: render });
-  const login = Object.assign(document.createElement('a'), { className: 'dh-signin', href: signInUrl('login'), textContent: 'Log in' });
+  const login = Object.assign(document.createElement('a'), { className: 'dh-signin', href: signInUrl('login'), textContent: 'Sign in' });
   const switcherRoot = switcherPlaceholder();
 
   const model = {
@@ -103,7 +103,7 @@ function render() {
     },
     tools: signedIn ? [switcherRoot] : [switcherRoot, login],
     account: signedIn
-      ? { name: me?.name || 'Your account', email: me?.email || '', initials: initials(me?.name) || '•', signOut: { action: '/login.html', method: 'get', label: 'Log out' } }
+      ? { name: me?.name || 'Your account', email: me?.email || '', initials: initials(me?.name) || '•', signOut: { action: '/login.html', method: 'get', label: 'Sign out' } }
       : null,
     drawer: { title: 'Dot.Charts' },
     labels: { menu: 'Menu', search: 'Search', closeSearch: 'Close search', closeMenu: 'Close menu' },
@@ -113,15 +113,15 @@ function render() {
   search.attach(host);
 
   if (!signedIn) {
-    // the drawer carries what the bar's "Log in" link shows on wider screens
+    // the drawer carries what the bar's "Sign in" link shows on wider screens
     const body = host.querySelector('.dh-drawer__body');
     if (body) {
       const box = document.createElement('section');
       box.className = 'dh-dsignin';
       box.setAttribute('aria-label', 'Account');
       const note = document.createElement('p');
-      note.textContent = 'Log in to see your backtests, strategies and notes.';
-      const a = Object.assign(document.createElement('a'), { href: signInUrl('login'), textContent: 'Log in' });
+      note.textContent = 'Sign in to see your backtests, strategies and notes.';
+      const a = Object.assign(document.createElement('a'), { href: signInUrl('login'), textContent: 'Sign in' });
       const b = Object.assign(document.createElement('a'), { href: signInUrl('register'), textContent: 'Create account' });
       box.append(note, a, b);
       body.appendChild(box);
@@ -160,7 +160,7 @@ async function hydrateAccount() {
   } catch { /* offline: the menu keeps its generic name */ }
 }
 
-// "Log out" really logs out: the session (or legacy token) ends on the server, then the browser goes to InfoDot's sign-out when a
+// "Sign out" really logs out: the session (or legacy token) ends on the server, then the browser goes to InfoDot's sign-out when a
 // session was used (the form's plain action is the no-script fallback).
 document.addEventListener('submit', async (event) => {
   const form = event.target;

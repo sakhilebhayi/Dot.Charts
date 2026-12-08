@@ -82,9 +82,9 @@ test('login.html hands over to /sso/login carrying only a safe in-app next', () 
   assert.equal(load({ search: '' }).api.ssoStartUrl('login'), '/sso/login');
 });
 
-test('the Log in / Create account links return to the page the visitor was on, only for account pages', () => {
+test('the Sign in / Create account links return to the page the visitor was on, only for account pages', () => {
   assert.equal(load({ path: '/journal.html', search: '?x=1' }).api.signInUrl('login'), '/login.html?next=%2Fjournal.html%3Fx%3D1');
-  assert.equal(load({ path: '/strategy-builder.html' }).api.signInUrl('register'), '/register.html?next=%2Fstrategy-builder.html');
+  assert.equal(load({ path: '/strategy-builder.html' }).api.signInUrl('register'), '/login.html?screen=register&next=%2Fstrategy-builder.html');
   assert.equal(load({ path: '/' }).api.signInUrl('login'), '/login.html');
   assert.equal(load({ path: '/login.html' }).api.signInUrl('login'), '/login.html');
 });
@@ -109,8 +109,8 @@ test('login.js redirects to the backend when InfoDot is in charge, and shows the
   assert.equal(noGlass.location.replaced, '/sso/login', '?local=1 alone never opens the form');
 });
 
-test('register.js hands over with the register screen', async () => {
-  const on = load({ page: 'register.js', config: { sso: true, local_login: false } });
+test('login.js hands over with the register screen when asked to create an account', async () => {
+  const on = load({ page: 'login.js', search: '?screen=register', config: { sso: true, local_login: false } });
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(on.location.replaced, '/sso/login?screen=register');
 });

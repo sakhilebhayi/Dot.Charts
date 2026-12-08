@@ -9,15 +9,17 @@ const handoverText = document.getElementById('handoverText');
 const handoverLink = document.getElementById('handoverLink');
 
 // When the platform signs people in through InfoDot, this page is only a hand-over: it sends the visitor to the backend's
-// /sso/login, carrying the page they were on. Otherwise (or with the administrator's break-glass and ?local=1) the original
+// /sso/login, carrying the page they were on. ?screen=register opens InfoDot's create-account screen instead: accounts
+// are only ever created on InfoDot, so Charts has no register page of its own. Otherwise (or with the administrator's break-glass and ?local=1) the original
 // password form is shown.
 authConfig().then((config) => {
   const wantsLocal = config.local_login && new URLSearchParams(window.location.search).get('local') === '1';
 
   if (config.sso && !wantsLocal) {
-    const to = ssoStartUrl('login');
+    const creating = new URLSearchParams(window.location.search).get('screen') === 'register';
+    const to = ssoStartUrl(creating ? 'register' : 'login');
     handoverLink.href = to;
-    handoverText.textContent = 'Taking you to InfoDot to sign in.';
+    handoverText.textContent = creating ? 'Taking you to InfoDot to create your account.' : 'Taking you to InfoDot to sign in.';
     window.location.replace(to);
   } else {
     handover.hidden = true;
@@ -41,7 +43,7 @@ button.addEventListener('click', async () => {
     const body = await response.json();
 
     if (!response.ok || body.success === false) {
-      throw new Error(body.message || 'Login failed');
+      throw new Error(body.message || 'Sign-in failed');
     }
 
     setToken(body.token);

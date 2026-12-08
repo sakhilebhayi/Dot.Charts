@@ -59,10 +59,9 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString("resolve(__dirname, 'home.html')", $vite);
     }
 
-    public function test_signing_in_and_registering_arrive_at_the_landing(): void
+    public function test_signing_in_arrives_at_the_landing(): void
     {
         $this->assertStringContainsString("window.location.href = '/home.html';", $this->frontend('src/login.js'));
-        $this->assertStringContainsString("window.location.href = '/home.html';", $this->frontend('src/register.js'));
     }
 
     public function test_the_landing_shows_the_original_logo_file(): void
@@ -125,7 +124,7 @@ class LandingPageTest extends TestCase
         $script = $this->frontend('src/home.js');
         // ?run= is only honoured when it names a run that is in the loaded rows.
         $this->assertStringContainsString('state.runs.some((r) => r.id === id)', $script);
-        $this->assertStringContainsString("state.runs.find((r) => r.id === wanted)", $script);
+        $this->assertStringContainsString('state.runs.find((r) => r.id === wanted)', $script);
         // The list carries no curve; the one selected run is fetched.
         $this->assertStringContainsString('get(`/backtests/${run.id}`)', $script);
         $this->assertStringNotContainsString('results.equity_curve', str_replace('full.results && full.results.equity_curve', '', $script));

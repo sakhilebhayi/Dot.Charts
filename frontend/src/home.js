@@ -64,8 +64,8 @@ function figure(value, format, className) {
 function setSignedOut(message) {
   refreshHeader(); // the bar stops offering the account
   headline.textContent = message;
-  headlineSub.textContent = 'Log in to see the runs, strategies and notes kept on your account. The chart read works without an account.';
-  primary.textContent = 'Log in';
+  headlineSub.textContent = 'Sign in to see the runs, strategies and notes kept on your account. The chart read works without an account.';
+  primary.textContent = 'Sign in';
   primary.href = signInUrl('login');
   if (!headAct.querySelector('.second')) headAct.append(link('Create account', signInUrl('register'), 'btn second'));
   desk.hidden = true;
@@ -534,7 +534,7 @@ window.addEventListener('resize', () => {
 
 async function start() {
   if (!isLoggedIn()) {
-    setSignedOut('You are not logged in.');
+    setSignedOut('You are not signed in.');
     return;
   }
   await loadAll();
