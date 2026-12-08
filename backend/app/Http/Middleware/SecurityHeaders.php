@@ -14,15 +14,13 @@ use Symfony\Component\HttpFoundation\Response;
  * Permissions-Policy that denies the powerful features this app never uses, and HSTS on secure requests only.
  * HSTS deliberately omits includeSubDomains and preload because sibling subdomains are not all on HTTPS-only.
  *
- * The Content-Security-Policy is REPORT-ONLY: the browser reports what it would have blocked to /csp-report and
- * blocks nothing, so the policy can be tightened from real traffic before anything is enforced.
+ * The Content-Security-Policy is ENFORCED. Scripts run only from this site's own files: the pages carry no inline script and no
+ * inline event handler, and nothing uses eval, so neither is allowed. Violations are reported to /csp-report.
  *
  * Dot.Charts' pages are STATIC files in the web docroot, not Laravel views, so PHP never sees those requests. The
  * docroot gets the same headers from frontend/security-headers.htaccess (spliced into the docroot .htaccess by
- * .github/workflows/deploy.yml). The two must say the same thing; SecurityHeadersTest compares them. The origins
- * listed are the ones the pages really load: Google Fonts (IBM Plex on every page, Material Symbols on the error
- * pages). 'unsafe-inline' stays on script-src because index.html carries an inline onclick handler, and
- * 'unsafe-eval' is part of the fleet baseline until the report log shows it can go.
+ * .github/workflows/deploy.yml). The two must say the same thing; SecurityHeadersTest compares them. Static pages cannot
+ * carry a per-request nonce, which is why the rule is "no inline script at all" and a frontend test holds the pages to it.
  */
 class SecurityHeaders
 {
@@ -35,7 +33,7 @@ class SecurityHeaders
             'X-Frame-Options' => 'SAMEORIGIN',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-            'Content-Security-Policy-Report-Only' => $this->policy(),
+            'Content-Security-Policy' => $this->policy(),
         ];
 
         $hsts = (int) config('security.hsts_seconds', 0);
@@ -57,14 +55,16 @@ class SecurityHeaders
     {
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+            "script-src 'self'",
+            "script-src-attr 'none'",
             // fonts.googleapis.com / fonts.gstatic.com: only the Blade error pages' Material Symbols icon font. The app's own type (Roboto) is
             // self-hosted since R-52, so the frontend pages never ask Google for anything.
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com",
             // data: and blob: cover the chart screenshot preview (FileReader) on the analysis page.
             "img-src 'self' data: blob:",
-            "connect-src 'self' wss: https:",
+            // The pages talk to this site's own /api only.
+            "connect-src 'self'",
             "frame-ancestors 'self'",
             "object-src 'none'",
             "base-uri 'self'",

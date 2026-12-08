@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-/** Baseline browser protections are on every response, the policy only reports, and violation reports are accepted safely. */
+/** Baseline browser protections are on every response, the policy is enforced, and violation reports are accepted safely. */
 class SecurityHeadersTest extends TestCase
 {
     public function test_every_response_carries_the_enforced_baseline_headers(): void
@@ -42,12 +42,14 @@ class SecurityHeadersTest extends TestCase
         $this->get('/__strict')->assertHeader('X-Frame-Options', 'DENY');
     }
 
-    public function test_the_content_security_policy_only_reports_and_names_the_origins_the_pages_use(): void
+    public function test_the_content_security_policy_is_enforced_and_names_the_origins_the_pages_use(): void
     {
         $r = $this->get('/up');
 
-        $this->assertFalse($r->headers->has('Content-Security-Policy'), 'nothing is enforced yet');
-        $policy = (string) $r->headers->get('Content-Security-Policy-Report-Only');
+        $this->assertFalse($r->headers->has('Content-Security-Policy-Report-Only'));
+        $policy = (string) $r->headers->get('Content-Security-Policy');
+        $this->assertMatchesRegularExpression("/script-src 'self';/", $policy, 'no inline script, no eval');
+        $this->assertStringContainsString("script-src-attr 'none'", $policy);
         $this->assertStringContainsString("default-src 'self'", $policy);
         $this->assertStringContainsString('report-uri /csp-report', $policy);
         $this->assertStringContainsString("frame-ancestors 'self'", $policy);
@@ -56,7 +58,7 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", $policy);
         $this->assertStringContainsString("font-src 'self' data: https://fonts.gstatic.com", $policy);
         $this->assertStringContainsString("img-src 'self' data: blob:", $policy);
-        $this->assertStringContainsString("connect-src 'self' wss: https:", $policy);
+        $this->assertMatchesRegularExpression("/connect-src 'self';/", $policy);
     }
 
     public function test_the_docroot_htaccess_block_says_the_same_as_the_middleware(): void
@@ -74,7 +76,7 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('<IfModule mod_headers.c>', $block, 'a server without mod_headers must not turn the block into a 500');
 
         $r = $this->get('https://localhost/up');
-        foreach (['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy', 'Strict-Transport-Security', 'Content-Security-Policy-Report-Only'] as $name) {
+        foreach (['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy', 'Strict-Transport-Security', 'Content-Security-Policy'] as $name) {
             $this->assertStringContainsString(
                 'Header always set '.$name.' "'.$r->headers->get($name).'"',
                 $block,

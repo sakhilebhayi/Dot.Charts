@@ -7,14 +7,15 @@
 # deleting everything from the BEGIN line to the END line.
 #
 # Enforced: nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (HTTPS requests only; no
-# includeSubDomains, no preload, because sibling subdomains are not all HTTPS-only). Report-only: the CSP, which
-# reports to /csp-report and blocks nothing until its log has been reviewed.
+# includeSubDomains, no preload, because sibling subdomains are not all HTTPS-only) and the CSP: scripts run only
+# from this site's own files (no inline script, no inline handler, no eval). Violations are reported to /csp-report.
+# To stop enforcing without a release, rename the header on the server to Content-Security-Policy-Report-Only.
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     Header always set Strict-Transport-Security "max-age=15552000" env=HTTPS
-    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' wss: https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; report-uri /csp-report"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; report-uri /csp-report"
 </IfModule>
 # END dot-security-headers
