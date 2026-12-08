@@ -32,3 +32,9 @@ Route::get('/', function () {
 
 // The sign-in package's default landing path. Charts' home is a static page, so a person who somehow reaches it lands there.
 Route::redirect('/dashboard', '/home.html');
+
+// The legal pages are static files in the frontend. These are the addresses people guess and other Dot platforms use.
+Route::redirect('/privacy', '/privacy.html', 301);
+Route::redirect('/privacy-policy', '/privacy.html', 301);
+Route::redirect('/terms', '/terms.html', 301);
+Route::redirect('/terms-of-service', '/terms.html', 301);

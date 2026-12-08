@@ -283,3 +283,6 @@ body.home .foot span b { margin-left: 4px; color: var(--ink); font: 500 12px var
   body.home *, body.home *::before, body.home *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 body.home .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+body.home .disc a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+body.home .disc-legal { border-top: 0; padding-top: 0; }

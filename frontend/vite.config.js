@@ -21,6 +21,8 @@ export default defineConfig({
         strategyBuilder: resolve(__dirname, 'strategy-builder.html'),
         journal: resolve(__dirname, 'journal.html'),
         options: resolve(__dirname, 'options.html'),
+        privacy: resolve(__dirname, 'privacy.html'),
+        terms: resolve(__dirname, 'terms.html'),
       },
     },
   },
