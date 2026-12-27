@@ -86,6 +86,19 @@ class SecurityHeadersTest extends TestCase
         $this->assertMatchesRegularExpression('/^\s*Header always set Strict-Transport-Security "max-age=15552000" env=HTTPS$/m', $block, 'HSTS is for HTTPS requests only, with no includeSubDomains and no preload');
     }
 
+    public function test_browsers_keep_only_the_built_files_for_a_year(): void
+    {
+        // Built files carry a fingerprint of their content in their name; anything else would be out of date for a year.
+        $file = dirname(base_path()).'/frontend/security-headers.htaccess';
+        if (! is_file($file)) {
+            $this->markTestSkipped('The frontend folder is not part of this checkout.');
+        }
+        $block = (string) file_get_contents($file);
+
+        $this->assertSame(1, substr_count($block, 'max-age=31536000'));
+        $this->assertMatchesRegularExpression('~<If "%\{REQUEST_URI\} =\~ m#\^/assets/#">\s*Header set Cache-Control "public, max-age=31536000, immutable"\s*</If>~', $block);
+    }
+
     public function test_violation_reports_are_accepted_without_a_session_and_keep_only_the_directive_and_host(): void
     {
         Log::spy();
