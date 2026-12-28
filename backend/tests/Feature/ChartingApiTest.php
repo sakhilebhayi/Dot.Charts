@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\WatchlistItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -117,5 +118,20 @@ class ChartingApiTest extends TestCase
 
         $this->assertNotNull($pattern);
         $this->assertSame(1, preg_match($pattern, '/charting.html?symbol=AAPL&tf=1h'));
+    }
+
+    public function test_adding_to_the_watchlist_first_waits_for_the_same_person_s_other_screens(): void
+    {
+        $as = $this->signedIn();
+        $statements = [];
+        DB::listen(function ($query) use (&$statements): void {
+            $statements[] = str_replace('`', '"', $query->sql);
+        });
+
+        $as->postJson('/api/watchlist', ['symbol' => 'AAPL', 'asset_class' => 'equity'])->assertCreated();
+
+        $statements = array_values(array_filter($statements, fn (string $sql): bool => str_contains($sql, 'watchlist_items') || str_starts_with($sql, 'update "users"')));
+        $this->assertStringStartsWith('update "users"', $statements[0], 'the turn is taken before the list is read');
+        $this->assertStringStartsWith('insert into "watchlist_items"', (string) end($statements));
     }
 }
