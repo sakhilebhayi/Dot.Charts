@@ -1,7 +1,7 @@
 <?php
 
 /*
- * For the MariaDB rehearsal: one person's watchlist has room for five more, and six screens add to it at the same moment, each from its own process.
+ * One person's watchlist has room for five more, and six screens add to it at the same moment, each from its own process.
  * Every screen also adds the same instrument. Nobody may be answered with an error, the list may not pass its limit, and the shared instrument is
  * there once. It commits rows: never for a real database.
  */
