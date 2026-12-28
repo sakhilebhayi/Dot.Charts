@@ -299,4 +299,14 @@ class JournalEntryControllerTest extends TestCase
         $this->patchJson("/api/journal-entries/{$entry->id}", ['title' => 'X'])->assertStatus(401);
         $this->deleteJson("/api/journal-entries/{$entry->id}")->assertStatus(401);
     }
+
+    public function test_a_very_long_entry_is_kept_whole(): void
+    {
+        $token = User::factory()->create()->createToken('api')->plainTextToken;
+        $body = str_repeat('Markets 名前 😀 ', 5000); // about 100 KB
+
+        $this->withHeader('Authorization', "Bearer {$token}")->postJson('/api/journal-entries', ['title' => 'Long', 'body' => $body.'end'])->assertCreated();
+
+        $this->assertSame($body.'end', JournalEntry::firstOrFail()->body);
+    }
 }

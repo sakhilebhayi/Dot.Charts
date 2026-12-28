@@ -147,6 +147,13 @@ jobs:
           keys() { sql -N -e "select count(*) from information_schema.referential_constraints where constraint_schema = 'charts'"; }
           sums > before.txt; keys > keys-before.txt
           [ "$(wc -l < before.txt)" -ge 17 ]
+          # The nightly copy, made by the application itself, puts back the same database; and one that cannot be made says so.
+          php artisan charts:backup-database
+          NIGHTLY="$(ls storage/backups/charts-*.sql.gz)"; [ "$(stat -c %a "$NIGHTLY")" = 600 ]
+          sql -e "create database nightly"; gunzip -c "$NIGHTLY" | sql nightly
+          for t in $(cut -f1 before.txt | sed 's/^charts\.//'); do sql -N nightly -e "checksum table \`$t\`"; done | sed 's/^nightly\./charts./' | diff before.txt -
+          echo "NIGHTLY COPY: the same"
+          if DB_PASSWORD=wrong php artisan charts:backup-database; then echo "::error::a failed backup said it succeeded"; exit 1; fi
           COPY="$HOME/deploy/charts.sql.gz"; mkdir -p "$HOME/deploy/app"
           printf 'DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=charts\nDB_USERNAME=root\nDB_PASSWORD=\n' > "$HOME/deploy/app/.env"
           DEPLOY_PATH="$HOME/deploy/app" OUT="$COPY" php < scripts/deploy/mariadb-copy.php
@@ -158,4 +165,4 @@ jobs:
           diff before.txt after.txt && diff keys-before.txt keys-after.txt
           echo "RESTORED: $(wc -l < after.txt) tables the same, $(cat keys-after.txt) references"
           php artisan migrate:status --pending
-          php artisan tinker --execute 'echo "The application reads ", " people", PHP_EOL;'
+          php artisan tinker --execute 'echo "The application reads ", App\Models\User::count(), " people", PHP_EOL;'
