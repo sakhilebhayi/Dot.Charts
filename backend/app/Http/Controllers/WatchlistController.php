@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\WatchlistItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** The signed-in person's own charting watchlist. Every query is scoped to their account. */
 class WatchlistController extends Controller
@@ -28,27 +29,33 @@ class WatchlistController extends Controller
         $userId = $request->user('sanctum')->id;
         $symbol = strtoupper($validated['symbol']);
 
-        $existing = WatchlistItem::where('user_id', $userId)
-            ->where('asset_class', $validated['asset_class'])
-            ->where('symbol', $symbol)
-            ->first();
-        if ($existing) {
-            return response()->json($existing->only(['id', 'symbol', 'asset_class']));
-        }
+        return DB::transaction(function () use ($userId, $symbol, $validated): JsonResponse {
+            // Two screens adding at the same moment take turns: changing the person's own row to what it is holds it, on SQLite and MariaDB alike.
+            // Without it the list can pass its limit, and the same instrument added twice is an error page.
+            DB::table('users')->where('id', $userId)->update(['id' => $userId]);
 
-        if (WatchlistItem::where('user_id', $userId)->count() >= WatchlistItem::MAX_PER_ACCOUNT) {
-            return response()->json([
-                'error' => 'Your watchlist is full ('.WatchlistItem::MAX_PER_ACCOUNT.' instruments). Remove one to add another.',
-            ], 422);
-        }
+            $existing = WatchlistItem::where('user_id', $userId)
+                ->where('asset_class', $validated['asset_class'])
+                ->where('symbol', $symbol)
+                ->first();
+            if ($existing) {
+                return response()->json($existing->only(['id', 'symbol', 'asset_class']));
+            }
 
-        $item = WatchlistItem::create([
-            'user_id' => $userId,
-            'symbol' => $symbol,
-            'asset_class' => $validated['asset_class'],
-        ]);
+            if (WatchlistItem::where('user_id', $userId)->count() >= WatchlistItem::MAX_PER_ACCOUNT) {
+                return response()->json([
+                    'error' => 'Your watchlist is full ('.WatchlistItem::MAX_PER_ACCOUNT.' instruments). Remove one to add another.',
+                ], 422);
+            }
 
-        return response()->json($item->only(['id', 'symbol', 'asset_class']), 201);
+            $item = WatchlistItem::create([
+                'user_id' => $userId,
+                'symbol' => $symbol,
+                'asset_class' => $validated['asset_class'],
+            ]);
+
+            return response()->json($item->only(['id', 'symbol', 'asset_class']), 201);
+        });
     }
 
     public function destroy(Request $request, int $id): JsonResponse
