@@ -162,7 +162,8 @@ jobs:
           if php artisan migrate:status >/dev/null 2>&1; then echo "::error::the database was not lost"; exit 1; fi
           gunzip -c "$COPY" | sql charts
           sums > after.txt; keys > keys-after.txt
-          diff before.txt after.txt && diff keys-before.txt keys-after.txt
+          diff before.txt after.txt
+          diff keys-before.txt keys-after.txt
           echo "RESTORED: $(wc -l < after.txt) tables the same, $(cat keys-after.txt) references"
           php artisan migrate:status --pending
           php artisan tinker --execute 'echo "The application reads ", App\Models\User::count(), " people", PHP_EOL;'
