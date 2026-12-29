@@ -36,3 +36,11 @@ test('the chart page, the home page and the sign-in page link to both', () => {
     assert.match(html, /href="\/terms\.html"/, page);
   }
 });
+
+test('the legal pages name the registered company, and the terms open with the disclaimer', () => {
+  for (const page of ['privacy.html', 'terms.html']) {
+    assert.match(read(page), /BluePin Media, trading as BluPin Inc/, page);
+    assert.doesNotMatch(read(page), /BluePin Inc/, page);
+  }
+  assert.match(read('terms.html'), /Please read this first[\s\S]*not financial, investment, tax, legal[\s\S]*has not been tested in real businesses[\s\S]*1\. What Dot\.Charts is/);
+});
