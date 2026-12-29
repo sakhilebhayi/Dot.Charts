@@ -82,6 +82,8 @@ jobs:
           fi
 
           cd "$BACKEND"
+          # This run writes DB_CONNECTION=sqlite below: on a site that has moved to MariaDB that would bring back the old, stale database.
+          if grep -qE '^DB_CONNECTION=.?(mysql|mariadb)' .env 2>/dev/null; then echo "::error::this site runs on MariaDB; use deploy.yml instead"; exit 1; fi
           composer install --no-interaction --optimize-autoloader --no-dev
 
           if [ ! -f .env ]; then

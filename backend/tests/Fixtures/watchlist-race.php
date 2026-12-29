@@ -17,6 +17,11 @@ use Symfony\Component\Process\Process;
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Console::class)->bootstrap();
+// Laravel shows an error it was not expecting and then ends with success: here that has to count as a failure.
+set_exception_handler(function (Throwable $e): void {
+    fwrite(STDERR, 'FAIL '.$e::class.': '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine()."\n");
+    exit(1);
+});
 
 const SCREENS = 6;
 const ROUNDS = 6;
@@ -41,7 +46,7 @@ if (($argv[1] ?? '') === 'work') {
 
 $bad = 0;
 for ($round = 1; $round <= ROUNDS; $round++) {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['email' => 'race-'.str()->uuid().'@example.test']);
     for ($i = 0; $i < WatchlistItem::MAX_PER_ACCOUNT - 5; $i++) {
         WatchlistItem::create(['user_id' => $user->id, 'symbol' => 'H'.$i, 'asset_class' => 'equity']);
     }
