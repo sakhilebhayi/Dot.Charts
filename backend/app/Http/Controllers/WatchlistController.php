@@ -55,7 +55,7 @@ class WatchlistController extends Controller
             ]);
 
             return response()->json($item->only(['id', 'symbol', 'asset_class']), 201);
-        });
+        }, 5);
     }
 
     public function destroy(Request $request, int $id): JsonResponse

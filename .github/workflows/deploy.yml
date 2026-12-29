@@ -104,6 +104,14 @@ jobs:
 
           git -C "$DEPLOY_PATH" fetch origin main
           $PHP artisan down --retry=30 || true
+          # SQLite is copied every night. A MariaDB database also gets a checked copy here, with the site down and before anything changes in it. When
+          # that copy cannot be made the running version comes back and the deploy stops.
+          if grep -qE '^DB_CONNECTION=.?(mysql|mariadb)' .env; then
+            DBCOPY="$HOME/dot-charts-db-$(date +%Y%m%d-%H%M%S).sql.gz"
+            TABLES="$(git -C "$DEPLOY_PATH" show origin/main:backend/scripts/deploy/mariadb-copy.php | DEPLOY_PATH="$PWD" OUT="$DBCOPY" $PHP)" || { $PHP artisan up; echo "::error::no copy of the database could be made; nothing was deployed"; exit 1; }
+            ls -1t "$HOME"/dot-charts-db-*.sql.gz | tail -n +4 | xargs -r rm -f
+            echo "== Database copy: $DBCOPY ($TABLES tables, read back to the end)"
+          fi
           git -C "$DEPLOY_PATH" reset --hard origin/main
           composer install --no-interaction --optimize-autoloader --no-dev
           $PHP artisan migrate --force
