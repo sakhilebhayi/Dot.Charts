@@ -22,7 +22,9 @@ test('no platform list is duplicated in the frontend: hosts appear only in regis
   const files = [...walk('src').filter((f) => /\.(js|css)$/.test(f) && !f.startsWith('src/dot-ui')), ...fs.readdirSync(root).filter((f) => f.endsWith('.html'))];
   const hits = files.filter((f) => /\.infodot\.co\.za|https:\/\/infodot\.co\.za/.test(read(f)));
   // The two legal pages link to InfoDot's own privacy policy and terms: one link each, not a platform list.
-  assert.deepEqual(hits, ['src/registry.js', 'privacy.html', 'terms.html']);
+  // The front page names only its own address, in the share tags: a chat needs the full address of the page and its picture.
+  assert.deepEqual(hits, ['src/registry.js', 'index.html', 'privacy.html', 'terms.html']);
+  assert.doesNotMatch(read('index.html').replaceAll('https://charts.infodot.co.za/', ''), /infodot\.co\.za/);
   for (const f of files) assert.doesNotMatch(read(f), /['"`]Dot\.(Agents|Analytics|Auction|Mines|Sheet|Tasks)['"`]/, f);
   assert.ok(!fs.existsSync(path.join(root, 'src/ecosystem.js')) || !/PLATFORMS\s*=/.test(read('src/ecosystem.js')));
   assert.doesNotMatch(read('home.html'), /aria-label="Dot ecosystem"|infodot\.co\.za/);
